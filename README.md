@@ -1,113 +1,87 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# LocalConnect
 
-# Getting Started
+Private 1:1 video calls on the local network. The Host phone runs a TCP signaling server. Media uses WebRTC with **no STUN, TURN, or cloud**.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**Android only.** Both devices must share Wi-Fi or the Host’s hotspot.
 
-## Step 1: Start Metro
+## Requirements
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Node.js 22.11 or later
+- JDK 17
+- Android SDK (API 24+)
+- [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment)
+- Two Android phones (or a phone and an emulator on a reachable LAN)
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+Enable USB debugging on physical devices. Camera and microphone are requested when a call starts.
+
+## Setup
 
 ```sh
-# Using npm
+git clone https://github.com/Ankit628792/LocalConnect.git
+cd LocalConnect
+npm install
+```
+
+## Run (development)
+
+Terminal 1 — Metro:
+
+```sh
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Terminal 2 — install and launch on a connected device:
 
 ```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+Second device while the first is still plugged in:
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+adb devices
+npx react-native run-android --deviceId <serial>
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+You can also open `android/` in Android Studio and run from there.
 
-```sh
-npx react-native spm update
-```
+## Test APK 
+Available in `apk/` folder
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
 
-```sh
-npx react-native spm add --deintegrate
-```
+## Make a call
 
-#### Using CocoaPods instead
+1. Same Wi-Fi, or Host hotspot + Client joined to it.
+2. Device A: **Host a call** → **Start Hosting**. Share IP, port (`8765`), and room ID.
+3. Device B: **Join a call**, enter Host IP and room ID → **Connect to Host**.
+4. Client: **Request Call**. Host: **Accept**. Grant camera and microphone on both sides.
+5. When ICE is `CONNECTED`, video should appear.
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+Keep the Host screen open while the room is live. **Back to Home** stops the signaling server.
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+## Scripts
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Metro bundler |
+| `npm run android` | Build, install, and run (dev) |
+| `npm run android:apk` | Standalone release APK |
+| `npm test` | Jest |
+| `npm run lint` | ESLint |
 
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+## More docs
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+- [Architecture and signaling flow](docs/ARCHITECTURE.md)
+- [Connection handling, lifecycle, and limitations](docs/CONNECTION_AND_LIFECYCLE.md)
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Troubleshooting
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+| Problem | Check |
+| --- | --- |
+| Host cannot start | Wi-Fi or hotspot is up; an IPv4 address exists; port 8765 is free |
+| Client cannot connect | Same network; use the Host LAN IP (not `127.0.0.1`); room ID matches |
+| Join rejected | Room ID is the 8-character code shown on the Host |
+| No video / ICE failed | Peers must reach each other over UDP. Router guest isolation and many emulator setups block this |
+| Camera or mic error | Grant both permissions; no other app should hold the camera |
 
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+There is no TURN server. If local ICE candidates cannot reach the peer, the call will not connect.
