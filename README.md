@@ -46,7 +46,7 @@ npx react-native run-android --deviceId <serial>
 You can also open `android/` in Android Studio and run from there.
 
 ## Test APK 
-Available in `apk/` folder
+Available in Google Drive: https://drive.google.com/drive/folders/1SKDmdFeLUCiwpEDXXnqlrobdC-tDubW9?usp=sharing
 
 
 ## Make a call
